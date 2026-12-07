@@ -619,7 +619,7 @@ function applyRemote(key, rec){
       const snap = isT?SYNC.snapTasks:SYNC.snapPresets; if(rec.del || !rec.v) delete snap[id]; else snap[id]=JSON.stringify(rec.v);
     }else if(rec.del || rec.v==null){
       if(key.startsWith('days/')) delete S.days[key.slice(5)];
-      else if(key.startsWith('materials/')) delete S.materials[key.slice(10)];
+      else if(key.startsWith('materials/')){ const old=S.materials[key.slice(10)]; if(old && old.assetId) IDB.del(old.assetId,'blobs').catch(()=>{}); delete S.materials[key.slice(10)]; }
       else if(DOCS[key]) DOCS[key](null);
       removeDoc(key);
     }else{
@@ -637,7 +637,7 @@ async function gh(path, opts={}){
   const r = await fetch(GH+path, {method:opts.method||'GET', headers, body:opts.body?JSON.stringify(opts.body):undefined, cache:'no-store'});
   if(r.status===401) throw new Error('연결 코드가 맞지 않거나 만료됐어요');
   if(r.status===404) throw new Error('동기화 저장 공간을 찾을 수 없어요');
-  if(r.status===304) return {status:304};
+  if(r.status===304 || r.status===204) return {status:r.status};
   if(!r.ok) throw new Error('GitHub 응답 오류 ('+r.status+')');
   return {status:r.status, etag:r.headers.get('ETag'), json: await r.json()};
 }
@@ -678,6 +678,7 @@ async function syncNow(){
   finally{
     SYNC.busy=false; setSync(); if(S.view==='list' && !S.modal) render();
     if(SYNC.again){ SYNC.again=false; scheduleSync(300); }
+    else setTimeout(fileSyncPump, 500);
   }
 }
 /* 연결: 코드 확인 → 동기화용 비공개 gist 찾기(없으면 만들기) → 처음이면 이 기기 내용 올리기 */
@@ -723,6 +724,64 @@ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState=
 window.addEventListener('online', ()=>syncNow());
 const agoText = t => { if(!t) return '아직 안 함'; const s=Math.round((Date.now()-t)/1000); return s<10?'방금':s<60?`${s}초 전`:s<3600?`${Math.round(s/60)}분 전`:`${Math.round(s/3600)}시간 전`; };
 const TOKEN_URL = 'https://github.com/settings/tokens/new?scopes=gist&description=To-do%20List%20sync';
+
+/* ================= file sync (PDF·사진 등 올린 파일) =================
+   파일 하나마다 비공개 gist를 하나 만들어 base64 조각(900KB씩)으로 나눠 올려요.
+   자료 정보(materials/…)에 그 gist 주소(remoteGist)가 붙으면 다른 기기가 필요할 때 받아 가요. */
+const FILE_PART = 900000, FILE_MAX = 25*1048576, PREFETCH_MAX = 6*1048576;
+const FSYNC = {busy:false, uploading:{}, downloading:{}, failed:{}};
+const blobToB64 = b => new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]||''); r.onerror=()=>rej(r.error); r.readAsDataURL(b); });
+async function uploadFile(id){
+  const mt = S.materials[id]; if(!mt || mt.kind!=='file' || mt.remoteGist || !mt.assetId) return;
+  const blob = await IDB.get(mt.assetId,'blobs'); if(!blob) return;
+  if(blob.size > FILE_MAX){ FSYNC.failed[id]='too-big'; return; }
+  FSYNC.uploading[id]=true; if(S.modal && S.modal.id===id) render();
+  try{
+    const b64 = await blobToB64(blob); const parts=[]; for(let i=0;i<b64.length;i+=FILE_PART) parts.push(b64.slice(i,i+FILE_PART));
+    if(!parts.length) parts.push('');
+    const name = i => 'part-'+String(i).padStart(3,'0')+'.b64';
+    const meta = {name:mt.fileName||'file', type:mt.contentType||blob.type||'application/octet-stream', size:blob.size, parts:parts.length};
+    const g = (await gh('/gists', {method:'POST', body:{description:`To-do List 첨부파일: ${meta.name} (앱이 자동으로 씀)`, public:false, files:{'meta.json':{content:JSON.stringify(meta)}, [name(0)]:{content:parts[0]}}}})).json;
+    for(let i=1;i<parts.length;i+=4){ const files={}; for(let j=i;j<Math.min(i+4,parts.length);j++) files[name(j)]={content:parts[j]}; await gh('/gists/'+g.id, {method:'PATCH', body:{files}}); }
+    const cur = S.materials[id];
+    if(cur){ cur.remoteGist=g.id; const {id:_x, ...rest}=cur; persist('materials/'+id, rest, 0); }
+    else { gh('/gists/'+g.id, {method:'DELETE'}).catch(()=>{}); }
+    delete FSYNC.failed[id];
+  }catch(e){ FSYNC.failed[id]=Date.now(); }
+  finally{ delete FSYNC.uploading[id]; if(S.view.startsWith('prep')) render(); }
+}
+async function downloadFile(mt){
+  if(!mt || !mt.remoteGist || !mt.assetId) return null;
+  if(FSYNC.downloading[mt.id]) return FSYNC.downloading[mt.id];
+  const p = (async()=>{
+    const g = (await gh('/gists/'+mt.remoteGist)).json;
+    const meta = JSON.parse(g.files['meta.json'].content);
+    let b64=''; for(let i=0;i<meta.parts;i++){ const f=g.files['part-'+String(i).padStart(3,'0')+'.b64']; if(!f) throw new Error('파일 조각이 빠졌어요');
+      b64 += (f.truncated || f.content==null) ? await (await fetch(f.raw_url,{cache:'no-store'})).text() : f.content; }
+    const blob = await (await fetch('data:'+(meta.type||'application/octet-stream')+';base64,'+b64)).blob();
+    await IDB.put(mt.assetId, blob, 'blobs'); return blob;
+  })();
+  FSYNC.downloading[mt.id]=p;
+  try{ return await p; } finally { delete FSYNC.downloading[mt.id]; }
+}
+const hasBlob = async id => { try{ return !!(await IDB.get(id,'blobs')); }catch(e){ return false; } };
+async function fileSyncPump(){
+  if(!SYNC.token || FSYNC.busy || !navigator.onLine) return; FSYNC.busy=true;
+  try{
+    for(const [id,m] of Object.entries(S.materials)){
+      if(m.kind!=='file' || !m.assetId) continue;
+      if(!m.remoteGist){ const f=FSYNC.failed[id]; if(f==='too-big' || (f && Date.now()-f<120000)) continue; if(await hasBlob(m.assetId)) await uploadFile(id); }
+      else if((m.size||0) <= PREFETCH_MAX && !(await hasBlob(m.assetId))){ try{ await downloadFile(m); }catch(e){} }
+    }
+  } finally { FSYNC.busy=false; }
+}
+function fileStatus(mt){
+  if(mt.kind!=='file') return '';
+  if(FSYNC.uploading[mt.id]) return '다른 기기로 올리는 중…';
+  if(mt.remoteGist) return '모든 기기에서 열 수 있어요';
+  if(FSYNC.failed[mt.id]==='too-big') return '25MB가 넘어서 이 기기에만 있어요';
+  return SYNC.token ? '곧 다른 기기로 올라가요' : '이 기기에만 있어요 (동기화를 켜면 다른 기기에서도 열려요)';
+}
 
 const DOCS = {
   'app/presets':  d => { S.presets = d && Array.isArray(d.list) ? d.list : []; },
@@ -1028,7 +1087,7 @@ function vList(){
         ${SYNC.token?`<p class="hint" style="margin:-6px 0 0"><b style="color:${SYNC.err?'var(--bad)':'var(--good)'}">${SYNC.err?'동기화 안 됨':'켜져 있어요'}</b> · 마지막 동기화 ${agoText(SYNC.last)}${SYNC.err?`<br><span style="color:var(--bad)">${esc(SYNC.err)}</span>`:''}</p>
           <p class="hint" style="margin:0">바꾼 내용은 몇 초 안에 올라가고, 다른 기기는 열려 있으면 15초마다, 앱을 열 때마다 받아 와요.</p>
           <div class="row"><button class="btn sm primary" data-act="sync-now">지금 동기화</button><button class="btn sm" data-act="sync-code">다른 기기 연결 코드</button><button class="btn sm ghost danger" data-act="sync-off">끄기</button></div>`
-        :`<p class="hint" style="margin:-6px 0 0">컴퓨터·폰·태블릿의 할 일, 빠른 추가 항목, 공부 기록을 자동으로 맞춰요. 인터넷이 없을 땐 기기에 저장해 두었다가 연결되면 맞춰요.</p>
+        :`<p class="hint" style="margin:-6px 0 0">컴퓨터·폰·태블릿의 할 일, 빠른 추가 항목, 공부 기록, 올린 PDF·사진을 자동으로 맞춰요. 인터넷이 없을 땐 기기에 저장해 두었다가 연결되면 맞춰요.</p>
           <div class="row"><button class="btn sm primary" data-act="sync-setup">동기화 켜기</button></div>`}
       </section>
       <section class="card cat-stats">
@@ -1397,7 +1456,7 @@ function vModal(){
     else if(mt.kind==='html'){ body = `<iframe sandbox="allow-scripts" srcdoc="${esc(mt.content||'')}" title="${esc(mt.title)}"></iframe>`; }
     else if(mt.kind==='text'){ body = `<div class="plain">${esc(mt.content)}</div>`; }
     else { const url=blobUrls[mt.assetId]||''; const ct=mt.contentType||'';
-      body = ct.startsWith('image/') ? `<img src="${url}" alt="${esc(mt.title)}">` : `<p>${esc(mt.fileName||'파일')} <span class="muted">(${fmtSize(mt.size)})</span></p>${url?`<p><a href="${url}" target="_blank" rel="noopener">새 창에서 열기</a></p>`:'<p class="muted">이 파일은 올린 기기에서만 열 수 있어요. (파일 자체는 동기화되지 않아요)</p>'}`; }
+      body = ct.startsWith('image/') ? `<img src="${url}" alt="${esc(mt.title)}">` : `<p>${esc(mt.fileName||'파일')} <span class="muted">(${fmtSize(mt.size)})</span></p><p class="hint">${esc(fileStatus(mt))}</p>${url?`<p><a href="${url}" target="_blank" rel="noopener">새 창에서 열기</a></p>`:`<p class="muted">${mt.remoteGist?'파일을 아직 못 받았어요. 인터넷 연결을 확인하고 닫았다가 다시 열어 주세요.':'이 파일은 올린 기기에만 있어요. 그 기기에서 동기화가 켜져 있으면 곧 올라와요.'}</p>`}`; }
     return `<div class="modal-bg" data-act="modal-bg"><div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="mh">
       <h3 id="mh">${esc(mt.title)}<button class="icon-btn" data-act="modal-close" aria-label="닫기">×</button></h3>
       <div class="row" style="margin-bottom:12px"><span class="tag cat-prep">${SUBJ[mt.subject]||''}</span><span class="muted" style="font-size:13px">${ci>=0?`${ci+1}. ${esc(chs[ci].name)}`:'단원 없음'} · ${mt.createdAt?mt.createdAt.slice(0,10):''}${mt.source==='claude'?' · Claude가 만든 자료':''}</span>
@@ -1489,9 +1548,13 @@ document.addEventListener('click', async e => {
     case 'ch-del': { const id=t.dataset.ch; S.confirmDel=null; S.openCh=null; editChapters(c=>{ c[S.subj]=c[S.subj].filter(z=>z.id!==id); }); break; }
     case 'mat-new': S.drafts['mt-mode']='paste'; S.modal={type:'mat-new', ch:t.dataset.ch||''}; if(t.dataset.ch) S.drafts['mt-ch']=t.dataset.ch; render(); break;
     case 'mt-mode': S.drafts['mt-mode']=t.dataset.m; render(); break;
-    case 'mat-open': { S.confirmDel=null; const mt=S.materials[t.dataset.id]; if(mt && mt.assetId) await blobUrl(mt.assetId); S.modal={type:'mat-view', id:t.dataset.id}; render(); break; }
+    case 'mat-open': { S.confirmDel=null; const mt=S.materials[t.dataset.id];
+      if(mt && mt.assetId){ let u = await blobUrl(mt.assetId);
+        if(!u && mt.remoteGist){ if(!SYNC.token){ toast('동기화를 켜야 이 파일을 받을 수 있어요'); } else if(!navigator.onLine){ toast('인터넷에 연결되면 받을 수 있어요'); } else { toast('파일을 받아 오는 중이에요…'); try{ await downloadFile(mt); await blobUrl(mt.assetId); }catch(err){ toast('파일을 받지 못했어요. 잠시 후 다시 눌러 주세요.'); } } } }
+      S.modal={type:'mat-view', id:t.dataset.id}; render(); break; }
     case 'mat-del': { const id=t.dataset.id; const mt=S.materials[id]; delete S.materials[id]; removeDoc('materials/'+id);
       if(mt && mt.assetId){ IDB.del(mt.assetId,'blobs').catch(()=>{}); }
+      if(mt && mt.remoteGist && SYNC.token){ gh('/gists/'+mt.remoteGist, {method:'DELETE'}).catch(()=>{}); }
       if(mt && mt.fromLibrary){ S.libHidden=[...(S.libHidden||[]), id.slice(4)]; persist('app/libhidden',{ids:S.libHidden}); }
       closeModal(); toast('자료를 삭제했어요'); break; }
     case 'mat-dl': downloadMaterial(S.materials[t.dataset.id]); break;
@@ -1604,7 +1667,8 @@ async function saveMaterial(){
     }
   }
   const id = 'm-'+uid(); S.materials[id] = {...doc, id}; persist('materials/'+id, doc, 0);
-  closeModal(); toast('자료를 저장했어요');
+  closeModal(); toast(doc.kind==='file' && SYNC.token ? '자료를 저장했어요. 다른 기기로도 올릴게요' : '자료를 저장했어요');
+  if(doc.kind==='file') setTimeout(fileSyncPump, 2500);
 }
 
 async function downloadMaterial(mt){
@@ -1612,7 +1676,7 @@ async function downloadMaterial(mt){
   const safe = (mt.title||'자료').replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,80) || '자료';
   try{
     if(mt.kind==='file'){
-      const b = await IDB.get(mt.assetId,'blobs'); if(!b) throw new Error('missing');
+      let b = await IDB.get(mt.assetId,'blobs'); if(!b && mt.remoteGist && SYNC.token) b = await downloadFile(mt); if(!b) throw new Error('missing');
       saveFile(mt.fileName || safe, b);
     }else{
       const ext = mt.kind==='html'?'html': mt.kind==='text'?'txt':'md';
@@ -1651,7 +1715,7 @@ function route(){
   render(); window.scrollTo(0,0);
 }
 window.addEventListener('hashchange', route);
-const APP_VERSION = '11.23-4';
+const APP_VERSION = '12.07-1';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(hadSW && !reloaded){ reloaded = true; location.reload(); } });
