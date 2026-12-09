@@ -439,6 +439,76 @@ textarea.inline-edit{min-height:60px;font-weight:500}
   .verdict{flex-wrap:wrap}
   .score-in,.score-out{padding:18px}
 }
+/* 집중 탭 */
+.focus-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;padding:22px 0 40px;align-items:start}
+.focus-grid .lock-help{grid-column:1/-1}
+.pomo-card,.stat-card{padding:22px;display:grid;gap:16px}
+.pc-head{display:flex;align-items:baseline;gap:10px;justify-content:space-between}
+.pc-head h2{margin:0}
+.pc-ring{position:relative;width:200px;height:200px;margin:0 auto}
+.pc-ring svg{width:100%;height:100%;transform:rotate(-90deg)} .pc-ring .tr{stroke:var(--bg-2)}
+.pc-time{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.1}
+.pc-time b{font-size:46px;font-weight:800;letter-spacing:-.02em}
+.pc-time small{font-size:13px;color:var(--muted);font-weight:700;margin-top:6px}
+.lab-chips .chip.on{background:var(--c);color:#fff}
+.pc-set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pc-set .st span{font-size:12.5px;font-weight:600;color:var(--muted)}
+.btn.big{padding:14px;font-size:16px;border-radius:14px;width:100%}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.net-hero{display:flex;gap:20px;align-items:center}
+.net-hero .big-ring .lab b{font-size:22px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-width:0}
+.kpis div{background:var(--surface-2);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
+.kpis span{font-size:12px;color:var(--muted);font-weight:600}
+.kpis b{font-size:16px;font-weight:800}
+.fweek .w b{font-size:10.5px}
+.sess{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.sess li{display:grid;grid-template-columns:8px 92px minmax(0,1fr) auto 28px;gap:8px;align-items:center;font-size:13.5px;padding:6px 8px;border-radius:10px;background:var(--surface-2)}
+.sess .dot{width:8px;height:8px;border-radius:50%}
+.sess .tm{color:var(--muted);font-size:12.5px}
+.sess .nm{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sess em{font-style:normal;color:var(--warn);font-size:12px;font-weight:600}
+.sess .nt{font-weight:700;text-align:right}
+.sess .icon-btn{width:28px;height:28px}
+.lock-help{padding:18px 22px}
+.lock-help summary{font-weight:700;cursor:pointer}
+.lock-help h4{margin:14px 0 4px;font-size:14px}
+.lock-help ol{margin:0;padding-left:20px;font-size:13.5px;display:grid;gap:3px}
+.lock-help p{font-size:13.5px;color:var(--muted);margin:10px 0 0}
+/* 잠금 화면 */
+body.locked{overflow:hidden}
+#pomo-lock{position:fixed;inset:0;z-index:9999;background:#1d2436;color:#eef1fa;display:grid;place-items:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#pomo-lock.paused{background:#2a2f3d}
+.pl-in{display:grid;gap:22px;justify-items:center;width:100%;max-width:420px;text-align:center}
+.pl-label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;background:rgba(255,255,255,.08);padding:7px 14px;border-radius:999px}
+.pl-label .dot{width:9px;height:9px;border-radius:50%}
+.pl-ring{position:relative;width:min(280px,70vw);aspect-ratio:1}
+.pl-ring svg{width:100%;height:100%;transform:rotate(-90deg)} .pl-ring .tr{stroke:rgba(255,255,255,.1)} .pl-ring .fg{stroke:#9fb0e8}
+.pl-time{position:absolute;inset:0;display:grid;place-content:center;font-size:min(64px,16vw);font-weight:800;letter-spacing:-.02em}
+.pl-msg{margin:0;color:#b8c2dc;font-size:14.5px;min-height:22px}
+.pl-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.pl-stats div{background:rgba(255,255,255,.07);border-radius:14px;padding:10px;display:grid;gap:2px}
+.pl-stats b{font-size:20px} .pl-stats span{font-size:12px;color:#97a3c2}
+.pl-btns{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;width:100%}
+.pl-b{position:relative;overflow:hidden;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:700;background:rgba(255,255,255,.12);color:#fff}
+.pl-b.stop{background:rgba(224,108,128,.18);color:#ffc7d1}
+.pl-b.stop i{position:absolute;inset:0;width:0;background:rgba(224,108,128,.45)}
+.pl-b.stop span{position:relative}
+.pl-b.stop.holding i{width:100%;transition:width 1.8s linear}
+.pl-full{border:0;background:none;color:#9fb0e8;font-weight:600;font-size:13.5px;text-decoration:underline}
+.pomo-pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));white-space:nowrap;z-index:60;display:flex;align-items:center;gap:8px;background:var(--surface);box-shadow:0 6px 24px rgba(40,60,110,.18);border-radius:999px;padding:6px 8px 6px 16px}
+.pp-t{display:flex;gap:8px;align-items:baseline;font-size:14px} .pp-t b{color:var(--good)} .pp-t .num{font-weight:800;font-size:16px}
+.preview-bar{background:#fff4d6;color:#7a5a12;font-size:12.5px;font-weight:600;text-align:center;padding:6px 12px}
+@media (max-width:960px){ .focus-grid{grid-template-columns:1fr} }
+@media (max-width:640px){
+  .focus-grid{padding-top:14px;gap:12px}
+  .pomo-card,.stat-card{padding:16px}
+  .pc-set{grid-template-columns:1fr}
+  .pc-set .st{grid-template-columns:1fr auto;align-items:center}
+  .net-hero{flex-direction:column;align-items:stretch} .net-hero .big-ring{margin:0 auto}
+  .sess li{grid-template-columns:8px 78px minmax(0,1fr) auto 28px;gap:6px;font-size:13px}
+  .pomo-pill{bottom:calc(92px + env(safe-area-inset-bottom))}
+}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -454,6 +524,7 @@ textarea.inline-edit{min-height:60px;font-weight:500}
       <a href="#list" data-v="list"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 5.5h9M7.5 10h9M7.5 14.5h9"/><circle cx="4" cy="5.5" r=".9"/><circle cx="4" cy="10" r=".9"/><circle cx="4" cy="14.5" r=".9"/></svg>할 일 목록</a>
       <a href="#history" data-v="history"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="13" rx="3"/><path d="M3 8h14M7 2.5v3M13 2.5v3"/></svg>기록</a>
       <a href="#prep" data-v="prep" class="prep"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5c2.5-1 5-1 7 .8 2-1.8 4.5-1.8 7-.8v11c-2.5-1-5-1-7 .8-2-1.8-4.5-1.8-7-.8z"/><path d="M10 5.3v11"/></svg>개인 공부</a>
+      <a href="#focus" data-v="focus"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="11" r="6.5"/><path d="M10 7.5V11l2.3 1.6M8 2.5h4"/></svg>집중</a>
     </nav>
   </div>
 </header>
@@ -508,7 +579,7 @@ const CHECK_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" st
 /* ================= state ================= */
 const S = {
   routines:null, tasks:null, inbody:null, chapters:null, progress:null, prepMeta:null,
-  days:{}, materials:{},
+  days:{}, materials:{}, focus:{},
   view:'today', date:todayStr(), subj:'gc', openCh:null, matFilter:'all',
   filter:'all', q:'', showDone:false,
   modal:null, drafts:{}, confirmDel:null,
@@ -587,7 +658,7 @@ function syncSaveCfg(){ try{ if(SYNC.token) localStorage.setItem('todo-sync', JS
 let metaT, syncT;
 function saveMetaSoon(){ clearTimeout(metaT); metaT=setTimeout(()=>IDB.put('sync/meta', SYNC.meta).catch(()=>{}), 400); }
 function scheduleSync(ms=1200){ if(!SYNC.token) return; clearTimeout(syncT); syncT=setTimeout(syncNow, ms); }
-const syncable = p => p.startsWith('days/') || p.startsWith('materials/') || p.startsWith('prep/') || p==='app/inbody' || p==='app/libhidden';
+const syncable = p => p.startsWith('days/') || p.startsWith('focus/') || p.startsWith('materials/') || p.startsWith('prep/') || p==='app/inbody' || p==='app/libhidden';
 function onLocalWrite(path, data, del){
   if(SYNC.applying) return;
   if(path==='app/tasks') return diffList('task', (data&&data.list)||[]);
@@ -610,6 +681,7 @@ function docKeys(){
   const k=[]; if(S.inbody) k.push('app/inbody'); if(S.libHidden && S.libHidden.length) k.push('app/libhidden');
   if(S.chapters) k.push('prep/chapters'); if(S.progress) k.push('prep/progress'); if(S.prepMeta) k.push('prep/meta');
   for(const d of Object.keys(S.days)) k.push('days/'+d);
+  for(const f of Object.keys(S.focus)) k.push('focus/'+f);
   for(const [id,m] of Object.entries(S.materials)) if(!m.fromLibrary) k.push('materials/'+id);
   return k;
 }
@@ -621,6 +693,7 @@ function localValue(key){
   if(key.startsWith('task:')) return task(key.slice(5));
   if(key.startsWith('preset:')) return presets().find(p=>p.id===key.slice(7));
   if(key.startsWith('days/')) return S.days[key.slice(5)];
+  if(key.startsWith('focus/')) return S.focus[key.slice(6)];
   if(key.startsWith('materials/')){ const m=S.materials[key.slice(10)]; if(!m) return undefined; const {id, ...rest}=m; return rest; }
   return {'app/inbody':S.inbody, 'app/libhidden':{ids:S.libHidden||[]}, 'prep/chapters':S.chapters, 'prep/progress':S.progress, 'prep/meta':S.prepMeta}[key];
 }
@@ -634,11 +707,13 @@ function applyRemote(key, rec){
       const snap = isT?SYNC.snapTasks:SYNC.snapPresets; if(rec.del || !rec.v) delete snap[id]; else snap[id]=JSON.stringify(rec.v);
     }else if(rec.del || rec.v==null){
       if(key.startsWith('days/')) delete S.days[key.slice(5)];
+      else if(key.startsWith('focus/')) delete S.focus[key.slice(6)];
       else if(key.startsWith('materials/')){ const old=S.materials[key.slice(10)]; if(old && old.assetId) IDB.del(old.assetId,'blobs').catch(()=>{}); delete S.materials[key.slice(10)]; }
       else if(DOCS[key]) DOCS[key](null);
       removeDoc(key);
     }else{
       if(key.startsWith('days/')) S.days[key.slice(5)] = rec.v;
+      else if(key.startsWith('focus/')) S.focus[key.slice(6)] = rec.v;
       else if(key.startsWith('materials/')) S.materials[key.slice(10)] = {...rec.v, id:key.slice(10)};
       else if(DOCS[key]) DOCS[key](rec.v);
       persist(key, rec.v, 100);
@@ -716,7 +791,7 @@ function wipeLocal(){
   try{
     S.tasks=[]; persist('app/tasks',{list:[]}); S.presets=[]; persist('app/presets',{list:[]});
     for(const k of docKeys()){ removeDoc(k); }
-    S.days={}; S.inbody=null; S.chapters=null; S.progress=null; S.prepMeta=null; S.libHidden=[];
+    S.days={}; S.focus={}; S.inbody=null; S.chapters=null; S.progress=null; S.prepMeta=null; S.libHidden=[];
     for(const [id,m] of Object.entries(S.materials)) if(!m.fromLibrary) delete S.materials[id];
   } finally { SYNC.applying=false; }
   SYNC.meta={}; initSnaps(); saveMetaSoon();
@@ -817,6 +892,7 @@ async function loadLocal(){
   for(const [path,data] of Object.entries(all)){
     if(DOCS[path]) DOCS[path](data);
     else if(path.startsWith('days/')) S.days[path.slice(5)] = data;
+    else if(path.startsWith('focus/')) S.focus[path.slice(6)] = data;
     else if(path.startsWith('materials/')) S.materials[path.slice(10)] = {...data, id:path.slice(10)};
   }
   mergeLibrary();
@@ -961,7 +1037,7 @@ function render(){
   try{ if(fid && 'selectionStart' in ae) sel=[ae.selectionStart, ae.selectionEnd]; }catch(e){}
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on', a.dataset.v===S.view || (a.dataset.v==='prep' && S.view.startsWith('prep'))));
   const v = S.view;
-  $('#main').innerHTML = v==='list'?vList(): v==='history'?vHistory(): v.startsWith('prep')?vPrep(): vToday();
+  $('#main').innerHTML = v==='list'?vList(): v==='history'?vHistory(): v.startsWith('prep')?vPrep(): v==='focus'?vFocus(): vToday();
   $('#modal-root').innerHTML = S.modal ? vModal() : '';
   if(fid){ const el=document.getElementById(fid); if(el && el!==document.activeElement){ el.focus({preventScroll:true}); try{ if(sel) el.setSelectionRange(sel[0],sel[1]); }catch(e){} } }
   setSync();
@@ -1535,6 +1611,7 @@ document.addEventListener('click', async e => {
   const t = e.target.closest('[data-act]'); if(!t) return;
   const a = t.dataset.act;
   if(a==='modal-bg' && e.target!==t) return;
+  if(focusAct(a, t)) return;
   switch(a){
     case 'day-move': S.date = addDays(S.date, +t.dataset.n); delete S.drafts['f-add-due']; render(); break;
     case 'day-today': S.date = todayStr(); delete S.drafts['f-add-due']; render(); break;
@@ -1748,7 +1825,7 @@ async function downloadMaterial(mt){
   }catch(err){ toast('다운로드하지 못했어요.'); }
 }
 async function backup(){
-  const data = {exportedAt:new Date().toISOString(), tasks:tasks(), presets:presets(), inbody:inbody(), chapters:chapters(), progress:progress(), prepMeta:prepMeta(), days:S.days,
+  const data = {exportedAt:new Date().toISOString(), tasks:tasks(), presets:presets(), inbody:inbody(), chapters:chapters(), progress:progress(), prepMeta:prepMeta(), days:S.days, focus:S.focus,
     materials:Object.fromEntries(Object.entries(S.materials).filter(([k,m])=>!m.fromLibrary))};
   saveFile(`todo-list-백업-${todayStr()}.json`, new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
   toast('백업 파일을 다운로드 폴더에 저장했어요 (올린 파일 자체는 포함되지 않아요)');
@@ -1764,20 +1841,251 @@ async function restore(file){
     if(d.progress){ S.progress=d.progress; persist('prep/progress',d.progress,0); }
     if(d.prepMeta){ S.prepMeta=d.prepMeta; persist('prep/meta',d.prepMeta,0); }
     let i=0; for(const [k,v] of Object.entries(d.days||{})){ S.days[k]=v; persist('days/'+k, v, 100+(i++)*120); }
+    for(const [k,v] of Object.entries(d.focus||{})){ S.focus[k]=v; persist('focus/'+k, v, 100+(i++)*120); }
     for(const [k,v] of Object.entries(d.materials||{})){ const {id, ...rest}=v; S.materials[k]={...rest,id:k}; persist('materials/'+k, rest, 100+(i++)*120); }
     render(); toast('백업을 불러왔어요');
   }catch(e){ toast('백업 파일을 읽지 못했어요.'); }
 }
 
+/* ================= 집중(뽀모도로) · 순공시간 · 앱 사용 시간 ================= */
+const DEV = (()=>{ try{ let d=localStorage.getItem('todo-dev'); if(!d){ d=Math.random().toString(36).slice(2,8); localStorage.setItem('todo-dev', d); } return d; }catch(e){ return 'x'+Math.random().toString(36).slice(2,6); } })();
+const FLABELS = {gc:'일반화학', oc:'유기화학', bio:'일반생물학', toeic:'토익', 'cat:school':'학교공부', 'cat:work':'업무', 'cat:house':'집안일', 'cat:workout':'운동', etc:'기타'};
+const FLABEL_C = k => k.startsWith('cat:') ? `var(--c-${k.slice(4)})` : (SUBJ[k] ? 'var(--c-prep)' : 'var(--muted)');
+const pomoSet = () => Object.assign({focus:25, brk:5, long:15, every:4, label:'gc'}, prepMeta().pomo||{});
+const focusDocs = date => Object.entries(S.focus).filter(([k])=>k.startsWith(date+'/')).map(([,v])=>v||{});
+const focusSessions = date => focusDocs(date).flatMap(d=>d.sessions||[]).sort((a,b)=>a.s-b.s);
+const netMin = date => focusSessions(date).reduce((s,x)=>s+(x.net||0),0)/60;
+const useMin = date => focusDocs(date).reduce((s,d)=>s+(d.use||0),0)/60;
+function editFocus(date, fn, opts={}){
+  const k = date+'/'+DEV; const d = clone(S.focus[k] || {date, dev:DEV, sessions:[], use:0}); fn(d);
+  S.focus[k] = d; persist('focus/'+k, d, opts.delay ?? 300); if(!opts.silent) render();
+}
+const fmtClock = ms => { const s=Math.max(0,Math.ceil(ms/1000)); return `${pad(Math.floor(s/60))}:${pad(s%60)}`; };
+const fmtSecMin = sec => fmtMin(Math.round((sec||0)/60));
+const hm = t => { const d=new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+
+/* 타이머 상태는 이 기기에만 저장 (새로고침·앱 재시작에도 이어짐) */
+let P = (()=>{ try{ return JSON.parse(localStorage.getItem('todo-pomo'))||null; }catch(e){ return null; } })();
+const savePomo = () => { try{ P ? localStorage.setItem('todo-pomo', JSON.stringify(P)) : localStorage.removeItem('todo-pomo'); }catch(e){} };
+let wakeLock=null, audioCtx=null, holdT=null;
+async function grabWake(){ try{ if(navigator.wakeLock && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', ()=>{ wakeLock=null; }); } }catch(e){} }
+function dropWake(){ try{ wakeLock && wakeLock.release(); }catch(e){} wakeLock=null; }
+function goFull(){ try{ const el=document.documentElement; if(!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen({navigationUI:'hide'}).catch(()=>{}); }catch(e){} }
+function exitFull(){ try{ if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{}); }catch(e){} }
+function beep(n=3){
+  try{ navigator.vibrate && navigator.vibrate([350,150,350,150,350]); }catch(e){}
+  try{ audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)(); const t0=audioCtx.currentTime;
+    for(let i=0;i<n;i++){ const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.frequency.value=880; o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.0001,t0+i*.45); g.gain.exponentialRampToValueAtTime(.25,t0+i*.45+.02); g.gain.exponentialRampToValueAtTime(.0001,t0+i*.45+.32); o.start(t0+i*.45); o.stop(t0+i*.45+.35); } }catch(e){}
+}
+function pomoStart(){
+  const st = pomoSet(); const now = Date.now();
+  try{ audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)(); audioCtx.resume(); }catch(e){}
+  P = {phase:'focus', label:st.label, plan:st.focus, start:now, endAt:now+st.focus*60000, paused:false, pausedMs:0, away:0, leaves:0, awayAt:null, cycle:(P&&P.cycle)||0};
+  savePomo(); goFull(); grabWake(); try{ history.pushState({pomo:1}, '', location.href); }catch(e){}
+  renderPomo(); render();
+}
+function pomoPause(){
+  if(!P || P.phase!=='focus') return; const now=Date.now();
+  if(P.paused){ P.endAt = now + P.left; P.pausedMs += now - P.pausedAt; P.paused=false; delete P.left; delete P.pausedAt; }
+  else { P.left = P.endAt - now; P.pausedAt = now; P.paused = true; }
+  savePomo(); renderPomo();
+}
+function closeAway(at){ if(P && P.awayAt){ const ms=Math.max(0, at-P.awayAt); if(ms>=5000){ P.away+=ms; P.leaves++; } P.awayAt=null; return ms; } return 0; }
+function finishFocus(at, completed){
+  closeAway(at);
+  const paused = P.paused ? (at - P.pausedAt) : 0;
+  const net = Math.max(0, Math.round((at - P.start - P.pausedMs - paused - P.away)/1000));
+  const date = ymd(new Date(P.start));
+  if(net >= 60){
+    const sess = {id:uid(), s:P.start, e:at, label:P.label, plan:P.plan, net, away:Math.round(P.away/1000), leaves:P.leaves, done:!!completed};
+    editFocus(date, d=>{ d.sessions.push(sess); }, {silent:true, delay:50});
+    if(SUBJ[P.label]) editDay(date, d=>{ d.study=d.study||{}; d.study.mins=d.study.mins||{}; d.study.mins[P.label]=(+d.study.mins[P.label]||0)+Math.round(net/60); }, {silent:true});
+  }
+  return net;
+}
+function pomoStop(){
+  if(!P) return;
+  if(P.phase==='focus'){ const net = finishFocus(Date.now(), false); toast(net>=60 ? `순공 ${fmtSecMin(net)} 기록했어요` : '1분이 안 돼서 기록하지 않았어요'); }
+  P = null; savePomo(); exitFull(); dropWake(); renderPomo(); render();
+}
+function pomoTick(){
+  if(!P) return; const now = Date.now();
+  if(P.phase==='focus' && !P.paused && now >= P.endAt){
+    const end = P.endAt; const net = finishFocus(end, true); const st = pomoSet();
+    const cycle = (P.cycle||0)+1; const long = cycle % (st.every||4) === 0; const brk = long ? st.long : st.brk;
+    P = {phase:'break', label:P.label, cycle, start:end, endAt:end+brk*60000, long, lastNet:net};
+    savePomo(); exitFull(); dropWake(); beep();
+    toast(`집중 끝! 순공 ${fmtSecMin(net)} 기록했어요. ${long?'긴 ':''}휴식 ${brk}분`);
+    render();
+  } else if(P.phase==='break' && now >= P.endAt){
+    const cycle = P.cycle; P = {phase:'idle', cycle}; savePomo(); beep(2); toast('휴식 끝! 다음 집중을 시작해 볼까요?'); render();
+  }
+  renderPomo();
+}
+function renderPomo(){
+  let el = document.getElementById('pomo-lock');
+  if(!P || P.phase!=='focus'){ if(el) el.remove(); document.body.classList.remove('locked'); renderPill(); return; }
+  document.body.classList.add('locked');
+  const left = P.paused ? P.left : P.endAt - Date.now(); const total = P.plan*60000;
+  if(!el){ el = document.createElement('div'); el.id='pomo-lock'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','집중 잠금 화면'); document.body.appendChild(el); el.innerHTML = `
+    <div class="pl-in">
+      <div class="pl-label"><span class="dot"></span><span id="pl-lab"></span></div>
+      <div class="pl-ring"><span id="pl-ring"></span><div class="pl-time num" id="pl-time"></div></div>
+      <p class="pl-msg" id="pl-msg"></p>
+      <div class="pl-stats"><div><b class="num" id="pl-net"></b><span>지금까지 순공</span></div><div><b class="num" id="pl-away"></b><span>앱 밖에 있던 시간</span></div></div>
+      <div class="pl-btns">
+        <button class="pl-b" data-act="pomo-pause" id="pl-pause"></button>
+        <button class="pl-b stop" id="pl-hold" aria-label="길게 눌러 그만하기"><i></i><span>길게 눌러 그만하기</span></button>
+      </div>
+      <button class="pl-full" data-act="pomo-full" id="pl-full" hidden>전체 화면으로 다시 잠그기</button>
+    </div>`; }
+  const pct = 1 - Math.max(0,left)/total;
+  const now = Date.now(); const pausedNow = P.paused ? now-P.pausedAt : 0; const awayNow = P.awayAt ? now-P.awayAt : 0;
+  const netNow = Math.max(0, now - P.start - P.pausedMs - pausedNow - P.away - awayNow);
+  el.querySelector('#pl-lab').textContent = (FLABELS[P.label]||'집중') + ` · ${P.plan}분 집중`;
+  el.querySelector('.dot').style.background = FLABEL_C(P.label);
+  el.querySelector('#pl-ring').innerHTML = ring(pct, 280, 14, 'fg');
+  el.querySelector('#pl-time').textContent = fmtClock(left);
+  el.querySelector('#pl-msg').textContent = P.paused ? '일시정지 중이에요. 이 시간은 순공에 들어가지 않아요.' : (P.leaves ? `앱을 ${P.leaves}번 나갔다 왔어요. 그 시간은 순공에서 빠져요.` : '휴대폰은 내려놓고, 지금 할 것 하나만.');
+  el.querySelector('#pl-net').textContent = fmtClock(netNow);
+  el.querySelector('#pl-away').textContent = fmtClock(P.away + awayNow);
+  el.querySelector('#pl-pause').textContent = P.paused ? '다시 시작' : '일시정지';
+  el.querySelector('#pl-full').hidden = !!document.fullscreenElement || !document.documentElement.requestFullscreen;
+  el.classList.toggle('paused', !!P.paused);
+}
+function renderPill(){
+  let el = document.getElementById('pomo-pill');
+  if(!P || P.phase!=='break'){ if(el) el.remove(); return; }
+  if(!el){ el=document.createElement('div'); el.id='pomo-pill'; el.className='pomo-pill'; document.body.appendChild(el);
+    el.innerHTML = `<span class="pp-t"><b id="pp-lab"></b><span class="num" id="pp-time"></span></span><button class="btn sm primary" data-act="pomo-start">바로 집중</button><button class="btn sm ghost" data-act="pomo-stop">끝내기</button>`; }
+  el.querySelector('#pp-lab').textContent = P.long ? '긴 휴식' : '휴식';
+  el.querySelector('#pp-time').textContent = fmtClock(P.endAt-Date.now());
+}
+setInterval(pomoTick, 250);
+
+/* 앱 밖으로 나간 시간 (집중 중) */
+function awayStart(){ if(P && P.phase==='focus' && !P.paused && !P.awayAt){ P.awayAt = Date.now(); savePomo(); } }
+function awayEnd(){
+  if(!(P && P.phase==='focus' && P.awayAt)) return;
+  const at = Math.min(Date.now(), P.paused?Date.now():P.endAt); const ms = closeAway(at); savePomo();
+  if(ms>=5000) toast(`앱 밖에 ${fmtClock(ms)} 있었어요. 순공에서 뺐어요.`);
+  grabWake(); renderPomo();
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') awayStart(); else { awayEnd(); useTick(); } });
+window.addEventListener('blur', ()=>{ if(window.matchMedia('(pointer:fine)').matches) awayStart(); });
+window.addEventListener('focus', ()=>{ if(document.visibilityState==='visible') awayEnd(); });
+window.addEventListener('pagehide', ()=>{ awayStart(); useFlush(); });
+window.addEventListener('popstate', ()=>{ if(P && P.phase==='focus'){ try{ history.pushState({pomo:1}, '', location.href); }catch(e){} toast('집중 중이에요. 그만하려면 아래 버튼을 길게 누르세요.'); } });
+window.addEventListener('beforeunload', e=>{ if(P && P.phase==='focus' && !P.paused){ e.preventDefault(); e.returnValue=''; } });
+document.addEventListener('fullscreenchange', renderPomo);
+/* 길게 눌러 그만하기 */
+document.addEventListener('pointerdown', e=>{ const b=e.target.closest('#pl-hold'); if(!b) return; e.preventDefault(); b.classList.add('holding'); clearTimeout(holdT); holdT=setTimeout(()=>{ b.classList.remove('holding'); pomoStop(); }, 1800); });
+['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev, e=>{ const b=document.querySelector('#pl-hold.holding'); if(b && (ev!=='pointerleave' || e.target===b)){ b.classList.remove('holding'); clearTimeout(holdT); } }, true));
+document.addEventListener('keydown', e=>{ if(e.target && e.target.id==='pl-hold' && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); if(!holdT || !document.querySelector('#pl-hold.holding')){ e.target.classList.add('holding'); holdT=setTimeout(()=>{ pomoStop(); }, 1800); } } });
+document.addEventListener('keyup', e=>{ if(e.target && e.target.id==='pl-hold'){ e.target.classList.remove('holding'); clearTimeout(holdT); holdT=null; } });
+
+/* 앱 사용 시간: 화면에 앱이 떠 있는 시간을 기기별로 모아요 */
+let useAcc = 0, useLast = Date.now();
+function useTick(){ const now=Date.now(); if(document.visibilityState==='visible') useAcc += Math.min(now-useLast, 20000); useLast=now; }
+function useFlush(){ useTick(); const sec=Math.round(useAcc/1000); if(sec<5 || store.mode==='loading') return; useAcc -= sec*1000; editFocus(todayStr(), d=>{ d.use=(d.use||0)+sec; }, {silent:true, delay:100}); }
+setInterval(useTick, 10000);
+setInterval(()=>{ useFlush(); if(S.view==='focus' && !S.modal && !document.activeElement?.matches('input,select,textarea')) render(); }, 120000);
+
+function vFocus(){
+  const date = S.date, d = parseD(date), isToday = date===todayStr(); const st = pomoSet();
+  const sess = focusSessions(date); const net = netMin(date); const use = useMin(date);
+  const away = sess.reduce((s,x)=>s+(x.away||0),0)/60, leaves = sess.reduce((s,x)=>s+(x.leaves||0),0);
+  const goal = +prepMeta().goalMins || 240; const phone = studyOf(date).phone;
+  const byLab = {}; for(const x of sess) byLab[x.label] = (byLab[x.label]||0) + x.net/60;
+  const week = []; for(let i=6;i>=0;i--){ const s=addDays(date,-i); week.push({s, m:netMin(s), u:useMin(s)}); }
+  const wmax = Math.max(60, ...week.map(w=>w.m));
+  const running = P && (P.phase==='focus' || P.phase==='break');
+  const step = (act, v, unit, lab) => `<div class="stepper"><button data-act="${act}" data-n="-${unit}" aria-label="${lab} 줄이기">−</button><output class="num">${v}분</output><button data-act="${act}" data-n="${unit}" aria-label="${lab} 늘리기">+</button></div>`;
+  return `
+  <div class="focus-grid">
+  <section class="card pomo-card">
+    <div class="pc-head"><h2 class="sec-title">뽀모도로</h2>${P&&P.cycle?`<span class="muted" style="font-size:13px">오늘 ${P.cycle}번째 사이클까지 했어요</span>`:''}</div>
+    <div class="pc-ring">${ring(0,220,12,'fg')}<div class="pc-time"><b class="num">${pad(st.focus)}:00</b><small>${FLABELS[st.label]||''}</small></div></div>
+    <label class="f">무엇을 공부하나요</label>
+    <div class="chips lab-chips">${Object.entries(FLABELS).map(([k,v])=>`<button class="chip ${st.label===k?'on':''}" style="--c:${FLABEL_C(k)}" data-act="pomo-label" data-v="${k}" aria-pressed="${st.label===k}">${v}</button>`).join('')}</div>
+    <div class="pc-set">
+      <div class="st"><span>집중</span>${step('pomo-set-focus', st.focus, 5, '집중 시간')}</div>
+      <div class="st"><span>짧은 휴식</span>${step('pomo-set-brk', st.brk, 1, '짧은 휴식')}</div>
+      <div class="st"><span>긴 휴식 (${st.every}번마다)</span>${step('pomo-set-long', st.long, 5, '긴 휴식')}</div>
+    </div>
+    <button class="btn primary big" data-act="pomo-start" ${running&&P.phase==='focus'?'disabled':''}>${running&&P.phase==='break'?'휴식 건너뛰고 집중 시작':'집중 시작'}</button>
+    <p class="hint" style="margin:0">시작하면 화면 전체가 잠금 화면으로 바뀌어요. 그만하려면 버튼을 2초 동안 길게 눌러야 해요. 집중 중에 다른 앱으로 나간 시간은 순공에서 빠지고, 과목을 골랐다면 순공시간이 하루 공부 점수에도 자동으로 더해져요.</p>
+  </section>
+  <section class="card stat-card">
+    <div class="score-head">
+      <h3 class="sec-title">순공시간</h3>
+      <button class="icon-btn" data-act="day-move" data-n="-1" aria-label="이전 날">‹</button>
+      <span class="dt">${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})</span>
+      <button class="icon-btn" data-act="day-move" data-n="1" aria-label="다음 날">›</button>
+      ${isToday?'':'<button class="btn sm ghost" data-act="day-today">오늘</button>'}
+    </div>
+    <div class="net-hero">
+      <div class="big-ring">${ring(net/goal,140,13,'fg')}<div class="lab"><b class="num">${fmtMin(net)}</b><small>목표 ${fmtMin(goal)}</small></div></div>
+      <div class="kpis">
+        <div><span>집중 세션</span><b class="num">${sess.length}번</b></div>
+        <div><span>앱 사용 시간</span><b class="num">${fmtMin(use)}</b></div>
+        <div><span>집중 중 이탈</span><b class="num">${fmtMin(away)}${leaves?` · ${leaves}번`:''}</b></div>
+        <div><span>휴대폰 전체 사용</span><b class="num">${phone==null?'<a href="#prep" class="link">입력하기</a>':fmtMin(phone)}</b></div>
+      </div>
+    </div>
+    ${Object.keys(byLab).length?`<div class="breakdown">${Object.entries(byLab).sort((a,b)=>b[1]-a[1]).map(([k,m])=>`<div class="bd"><span>${esc(FLABELS[k]||k)}</span><span class="bar"><i style="width:${m/Math.max(...Object.values(byLab))*100}%;background:${FLABEL_C(k)}"></i></span><em class="num">${fmtMin(m)}</em></div>`).join('')}</div>`:''}
+    <div>
+      <label class="f" style="margin-bottom:8px">최근 7일 순공시간</label>
+      <div class="week fweek">${week.map(w=>`<div class="w ${w.s===date?'cur':''}" title="순공 ${fmtMin(w.m)} · 앱 사용 ${fmtMin(w.u)}"><b class="num">${w.m?fmtMin(w.m).replace('시간 ','h').replace('시간','h').replace('분','m'):''}</b><i style="height:${w.m?Math.max(6,w.m/wmax*70):4}px"></i><span>${WD[parseD(w.s).getDay()]}</span></div>`).join('')}</div>
+    </div>
+    <div>
+      <label class="f" style="margin-bottom:6px">이날의 집중 기록</label>
+      ${sess.length?`<ul class="sess">${sess.map(x=>`<li><span class="dot" style="background:${FLABEL_C(x.label)}"></span><span class="tm num">${hm(x.s)}–${hm(x.e)}</span><span class="nm">${esc(FLABELS[x.label]||x.label)}${x.done?'':' <em>중간에 멈춤</em>'}</span><span class="nt num">${fmtSecMin(x.net)}${x.away>=60?` <em>이탈 ${fmtSecMin(x.away)}</em>`:''}</span><button class="icon-btn" data-act="sess-del" data-id="${esc(x.id)}" data-date="${date}" aria-label="이 기록 지우기">×</button></li>`).join('')}</ul>`:'<p class="muted" style="margin:0;font-size:13.5px">아직 집중 기록이 없어요.</p>'}
+    </div>
+    <p class="hint" style="margin:0">앱 사용 시간은 이 앱이 화면에 떠 있던 시간이에요(모든 기기 합계). 휴대폰 전체 스크린타임은 웹 앱이 읽을 수 없어서, 설정에서 확인한 값을 개인 공부 탭의 하루 공부 점수에 넣으면 여기에도 보여요.</p>
+  </section>
+  <details class="card lock-help">
+    <summary>휴대폰 전체를 잠그고 싶다면</summary>
+    <p>이 앱의 잠금 화면은 앱 안에서만 잠겨요. 휴대폰 홈 버튼까지 막으려면 휴대폰 기능을 같이 켜 주세요. 한 번만 설정해 두면 돼요.</p>
+    <h4>안드로이드 (갤럭시): 앱 고정</h4>
+    <ol><li>설정 → 보안 및 개인정보 보호 → 기타 보안 설정 → <b>앱 고정</b> 켜기</li><li>집중 시작 후 최근 앱 버튼(□)을 누르고, 이 앱 아이콘을 눌러 <b>이 앱 고정</b></li><li>풀 때는 뒤로 + 최근 앱 버튼을 동시에 길게 누르기</li></ol>
+    <h4>아이폰·아이패드: 사용법 유도</h4>
+    <ol><li>설정 → 손쉬운 사용 → <b>사용법 유도</b> 켜고 암호 정하기</li><li>집중 시작 후 측면(또는 홈) 버튼을 <b>세 번</b> 빠르게 누르고 시작</li><li>풀 때는 다시 세 번 누르고 암호 입력. 시간 제한도 걸 수 있어요.</li></ol>
+  </details>
+  </div>`;
+}
+function focusAct(a, t){
+  const n = +t.dataset.n;
+  switch(a){
+    case 'pomo-start': pomoStart(); return true;
+    case 'pomo-pause': pomoPause(); return true;
+    case 'pomo-stop': pomoStop(); return true;
+    case 'pomo-full': goFull(); return true;
+    case 'pomo-label': editPrepMeta(m=>{ m.pomo=Object.assign(pomoSet(), m.pomo||{}, {label:t.dataset.v}); }); return true;
+    case 'pomo-set-focus': editPrepMeta(m=>{ const p=Object.assign(pomoSet(), m.pomo||{}); p.focus=Math.max(5,Math.min(180,p.focus+n)); m.pomo=p; }); return true;
+    case 'pomo-set-brk': editPrepMeta(m=>{ const p=Object.assign(pomoSet(), m.pomo||{}); p.brk=Math.max(1,Math.min(30,p.brk+n)); m.pomo=p; }); return true;
+    case 'pomo-set-long': editPrepMeta(m=>{ const p=Object.assign(pomoSet(), m.pomo||{}); p.long=Math.max(5,Math.min(60,p.long+n)); m.pomo=p; }); return true;
+    case 'sess-del': {
+      const date=t.dataset.date, id=t.dataset.id; const k=Object.keys(S.focus).find(k=>k.startsWith(date+'/') && (S.focus[k].sessions||[]).some(x=>x.id===id)); if(!k) return true;
+      const doc=clone(S.focus[k]); const x=doc.sessions.find(s=>s.id===id); doc.sessions=doc.sessions.filter(s=>s.id!==id); S.focus[k]=doc; persist('focus/'+k, doc);
+      if(SUBJ[x.label]) editDay(date, d=>{ if(d.study&&d.study.mins) d.study.mins[x.label]=Math.max(0,(+d.study.mins[x.label]||0)-Math.round(x.net/60)); }, {silent:true});
+      render(); toast('집중 기록을 지웠어요', ()=>{ const d2=clone(S.focus[k]); d2.sessions.push(x); S.focus[k]=d2; persist('focus/'+k, d2); if(SUBJ[x.label]) editDay(date, d=>{ d.study=d.study||{}; d.study.mins=d.study.mins||{}; d.study.mins[x.label]=(+d.study.mins[x.label]||0)+Math.round(x.net/60); }, {silent:true}); render(); });
+      return true; }
+  }
+  return false;
+}
+/* 미리보기 표시 (claude.ai에서 열었을 때) */
+
 /* ================= routing & boot ================= */
 function route(){
   const h = (location.hash||'').slice(1);
   if(h.startsWith('prep')){ S.view='prep'; const s=h.split('-')[1]; if(SUBJ[s]) S.subj=s; }
-  else S.view = h==='routines' ? 'list' : ['today','list','history'].includes(h)? h : 'today';
+  else S.view = h==='routines' ? 'list' : ['today','list','history','focus'].includes(h)? h : 'today';
   render(); window.scrollTo(0,0);
 }
 window.addEventListener('hashchange', route);
-const APP_VERSION = '12.07-2';
+const APP_VERSION = '12.09-1';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(hadSW && !reloaded){ reloaded = true; location.reload(); } });
@@ -1786,11 +2094,12 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
     check(); document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') check(); });
   }).catch(()=>{});
 }
+if(location.protocol!=='file:' && !/github\.io$|^localhost$|^127\./.test(location.hostname)){ const b=document.createElement('div'); b.className='preview-bar'; b.textContent='미리보기 화면이에요. 여기 입력한 내용은 실제 앱과 동기화되지 않아요.'; document.body.prepend(b); }
 route();
 (async()=>{
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   await loadLocal(); store.mode='local'; migrate(); syncBoot();
-  render();
+  render(); awayEnd(); renderPomo();
   for(const p of Object.keys(pending)) flush(p);
 })();
 // roll the date over at midnight if the page stays open on "today"
