@@ -1,0 +1,17 @@
+plugins { id 'com.android.application' }
+android {
+  namespace 'io.github.lisha0502.todo'
+  compileSdk 34
+  defaultConfig {
+    applicationId 'io.github.lisha0502.todo'
+    minSdk 26
+    targetSdk 34
+    versionCode (System.getenv('GITHUB_RUN_NUMBER') ? System.getenv('GITHUB_RUN_NUMBER').toInteger() : 1)
+    versionName '1.0.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+  }
+  signingConfigs {
+    release { storeFile file(System.getenv('KS_FILE') ?: 'none.jks'); storePassword System.getenv('KS_PASS'); keyAlias 'todo'; keyPassword System.getenv('KS_PASS') }
+  }
+  buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

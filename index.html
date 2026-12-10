@@ -908,6 +908,7 @@ function mergeLibrary(){
 }
 function saveFile(filename, data){
   const blob = data instanceof Blob ? data : new Blob([data], {type:'application/octet-stream'});
+  if(window.TodoApp){ blobToB64(blob).then(b=>{ if(!TodoApp.saveFile(filename, blob.type||'', b)) toast('파일을 저장하지 못했어요'); }); return; }
   const url = URL.createObjectURL(blob); const a = document.createElement('a');
   a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url), 4000);
@@ -1192,7 +1193,7 @@ function vList(){
           return `<div class="cs cat-${c}"><span class="dot">${CAT_ICON[c]}</span><span>${CATS[c]}<small>${l.length?`${l.length}개 남음${lt?` · <span style="color:var(--bad)">${lt}개 지남</span>`:''}`:'남은 일 없음'}</small></span><button class="btn sm ghost" data-act="filter" data-c="${c}">보기</button></div>`; }).join('')}
       </section>
       <section class="card backup" style="margin-top:0">
-        <div style="flex:1 1 200px"><b>백업</b><p class="hint">전체 데이터를 JSON 파일로 내려받거나, 받아 둔 파일로 되살려요. 다른 기기로 옮길 때도 써요.</p><p class="hint">앱 버전 ${APP_VERSION}</p></div>
+        <div style="flex:1 1 200px"><b>백업</b><p class="hint">전체 데이터를 JSON 파일로 내려받거나, 받아 둔 파일로 되살려요. 다른 기기로 옮길 때도 써요.</p><p class="hint">앱 버전 ${APP_VERSION}${NATIVE?' · 안드로이드 앱':''}</p>${IS_ANDROID_WEB?`<p class="hint"><a class="link" href="${APK_URL}">안드로이드 앱(APK) 받기</a></p>`:''}</div>
         <button class="btn" data-act="backup">백업 내려받기</button>
         <label class="btn" for="restore-file">백업 불러오기</label><input type="file" id="restore-file" accept=".json,application/json" hidden>
       </section>
@@ -1348,7 +1349,7 @@ function vPrep(){
 const fmtMin = m => { m=Math.round(+m||0); const h=Math.floor(m/60), r=m%60; return h? (r?`${h}시간 ${r}분`:`${h}시간`) : `${r}분`; };
 const clamp01 = x => Math.max(0, Math.min(1, x));
 const PHONE_OK = 60, PHONE_BAD = 300;
-function studyOf(date){ const st = dayDoc(date).study || {}; return {mins: st.mins||{}, phone: st.phone==null?null:+st.phone, focus: st.focus||null}; }
+function studyOf(date){ const st = dayDoc(date).study || {}; const ph = st.phone!=null ? +st.phone : (st.phoneAuto!=null ? +st.phoneAuto : null); return {mins: st.mins||{}, phone: ph, phoneAuto: st.phoneAuto, apps: st.apps||[], manual: st.phone!=null, focus: st.focus||null}; }
 function dayScore(date){
   const st = studyOf(date);
   const mins = SUBJ_ORDER.reduce((s,k)=>s+(+st.mins[k]||0),0);
@@ -1882,7 +1883,7 @@ function pomoStart(){
   const st = pomoSet(); const now = Date.now();
   try{ audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)(); audioCtx.resume(); }catch(e){}
   P = {phase:'focus', label:st.label, plan:st.focus, start:now, endAt:now+st.focus*60000, paused:false, pausedMs:0, away:0, leaves:0, awayAt:null, cycle:(P&&P.cycle)||0};
-  savePomo(); goFull(); grabWake(); try{ history.pushState({pomo:1}, '', location.href); }catch(e){}
+  savePomo(); goFull(); grabWake(); nativeLock(true); try{ history.pushState({pomo:1}, '', location.href); }catch(e){}
   renderPomo(); render();
 }
 function pomoPause(){
@@ -1907,7 +1908,7 @@ function finishFocus(at, completed){
 function pomoStop(){
   if(!P) return;
   if(P.phase==='focus'){ const net = finishFocus(Date.now(), false); toast(net>=60 ? `순공 ${fmtSecMin(net)} 기록했어요` : '1분이 안 돼서 기록하지 않았어요'); }
-  P = null; savePomo(); exitFull(); dropWake(); renderPomo(); render();
+  P = null; savePomo(); exitFull(); dropWake(); nativeLock(false); renderPomo(); render();
 }
 function pomoTick(){
   if(!P) return; const now = Date.now();
@@ -1915,7 +1916,7 @@ function pomoTick(){
     const end = P.endAt; const net = finishFocus(end, true); const st = pomoSet();
     const cycle = (P.cycle||0)+1; const long = cycle % (st.every||4) === 0; const brk = long ? st.long : st.brk;
     P = {phase:'break', label:P.label, cycle, start:end, endAt:end+brk*60000, long, lastNet:net};
-    savePomo(); exitFull(); dropWake(); beep();
+    savePomo(); exitFull(); dropWake(); nativeLock(false); beep();
     toast(`집중 끝! 순공 ${fmtSecMin(net)} 기록했어요. ${long?'긴 ':''}휴식 ${brk}분`);
     render();
   } else if(P.phase==='break' && now >= P.endAt){
@@ -1992,6 +1993,24 @@ function useFlush(){ useTick(); const sec=Math.round(useAcc/1000); if(sec<5 || s
 setInterval(useTick, 10000);
 setInterval(()=>{ useFlush(); if(S.view==='focus' && !S.modal && !document.activeElement?.matches('input,select,textarea')) render(); }, 120000);
 
+/* 안드로이드 앱(APK)에서만: 휴대폰 스크린타임 자동 읽기, 집중 중 화면 고정 */
+const NATIVE = window.TodoApp || null;
+const usageOK = () => { try{ return !!(NATIVE && NATIVE.hasUsageAccess()); }catch(e){ return false; } };
+function pullScreenTime(){
+  if(!usageOK() || store.mode==='loading') return;
+  for(const date of [addDays(todayStr(),-1), todayStr()]){
+    let r=null; try{ const s=NATIVE.screenTime(date); r = s ? JSON.parse(s) : null; }catch(e){}
+    if(!r) continue; const st=(dayDoc(date).study)||{};
+    if(st.phoneAuto===r.total && JSON.stringify(st.apps||[])===JSON.stringify(r.apps)) continue;
+    editDay(date, d=>{ d.study=d.study||{}; d.study.phoneAuto=r.total; d.study.apps=r.apps; }, {silent:true});
+  }
+  if(!S.modal && !(document.activeElement && document.activeElement.matches('input,select,textarea'))) render();
+}
+function nativeLock(on){ try{ NATIVE && NATIVE.lock(!!on); }catch(e){} }
+window.onAndroidResume = () => { pullScreenTime(); };
+if(NATIVE) setInterval(pullScreenTime, 5*60000);
+const IS_ANDROID_WEB = !NATIVE && /Android/i.test(navigator.userAgent);
+const APK_URL = 'https://github.com/lisha0502/todo/releases/latest/download/todo-list.apk';
 function vFocus(){
   const date = S.date, d = parseD(date), isToday = date===todayStr(); const st = pomoSet();
   const sess = focusSessions(date); const net = netMin(date); const use = useMin(date);
@@ -2031,7 +2050,7 @@ function vFocus(){
         <div><span>집중 세션</span><b class="num">${sess.length}번</b></div>
         <div><span>앱 사용 시간</span><b class="num">${fmtMin(use)}</b></div>
         <div><span>집중 중 이탈</span><b class="num">${fmtMin(away)}${leaves?` · ${leaves}번`:''}</b></div>
-        <div><span>휴대폰 전체 사용</span><b class="num">${phone==null?'<a href="#prep" class="link">입력하기</a>':fmtMin(phone)}</b></div>
+        <div><span>휴대폰 전체 사용${studyOf(date).manual?'':(studyOf(date).phoneAuto!=null?' (자동)':'')}</span><b class="num">${phone!=null?fmtMin(phone): NATIVE&&!usageOK()?'<button class="link" style="border:0;background:none;padding:0;font:inherit" data-act="usage-perm">자동으로 읽기 켜기</button>':'<a href="#prep" class="link">입력하기</a>'}</b></div>
       </div>
     </div>
     ${Object.keys(byLab).length?`<div class="breakdown">${Object.entries(byLab).sort((a,b)=>b[1]-a[1]).map(([k,m])=>`<div class="bd"><span>${esc(FLABELS[k]||k)}</span><span class="bar"><i style="width:${m/Math.max(...Object.values(byLab))*100}%;background:${FLABEL_C(k)}"></i></span><em class="num">${fmtMin(m)}</em></div>`).join('')}</div>`:''}
@@ -2043,11 +2062,13 @@ function vFocus(){
       <label class="f" style="margin-bottom:6px">이날의 집중 기록</label>
       ${sess.length?`<ul class="sess">${sess.map(x=>`<li><span class="dot" style="background:${FLABEL_C(x.label)}"></span><span class="tm num">${hm(x.s)}–${hm(x.e)}</span><span class="nm">${esc(FLABELS[x.label]||x.label)}${x.done?'':' <em>중간에 멈춤</em>'}</span><span class="nt num">${fmtSecMin(x.net)}${x.away>=60?` <em>이탈 ${fmtSecMin(x.away)}</em>`:''}</span><button class="icon-btn" data-act="sess-del" data-id="${esc(x.id)}" data-date="${date}" aria-label="이 기록 지우기">×</button></li>`).join('')}</ul>`:'<p class="muted" style="margin:0;font-size:13.5px">아직 집중 기록이 없어요.</p>'}
     </div>
-    <p class="hint" style="margin:0">앱 사용 시간은 이 앱이 화면에 떠 있던 시간이에요(모든 기기 합계). 휴대폰 전체 스크린타임은 웹 앱이 읽을 수 없어서, 설정에서 확인한 값을 개인 공부 탭의 하루 공부 점수에 넣으면 여기에도 보여요.</p>
+    ${(studyOf(date).apps||[]).length?`<div><label class="f" style="margin-bottom:8px">휴대폰에서 많이 쓴 앱</label><div class="breakdown">${studyOf(date).apps.slice(0,6).map(a=>`<div class="bd"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.n)}</span><span class="bar"><i style="width:${a.m/Math.max(1,studyOf(date).apps[0].m)*100}%;background:var(--warn)"></i></span><em class="num">${fmtMin(a.m)}</em></div>`).join('')}</div></div>`:''}
+    <p class="hint" style="margin:0">앱 사용 시간은 이 앱이 화면에 떠 있던 시간이에요(모든 기기 합계). ${NATIVE?(usageOK()?'휴대폰 전체 사용은 안드로이드 사용 기록에서 자동으로 읽어요. 개인 공부 탭에 직접 넣으면 그 값이 우선이에요.':'휴대폰 전체 사용을 자동으로 읽으려면 위의 "자동으로 읽기 켜기"를 눌러 이 앱에 사용 기록 접근을 허용해 주세요.'):'휴대폰 전체 스크린타임은 안드로이드 앱에서 자동으로 읽혀요. 다른 기기에서는 설정에서 본 값을 개인 공부 탭에 넣으면 돼요.'}</p>
+    ${IS_ANDROID_WEB?`<a class="btn" href="${APK_URL}">안드로이드 앱(APK) 받기</a>`:''}
   </section>
   <details class="card lock-help">
     <summary>휴대폰 전체를 잠그고 싶다면</summary>
-    <p>이 앱의 잠금 화면은 앱 안에서만 잠겨요. 휴대폰 홈 버튼까지 막으려면 휴대폰 기능을 같이 켜 주세요. 한 번만 설정해 두면 돼요.</p>
+    <p>${NATIVE?'안드로이드 앱에서는 집중을 시작하면 휴대폰 화면이 이 앱에 자동으로 고정돼요. 처음에 "앱을 고정할까요?" 창이 뜨면 허용하세요. 창이 안 뜨고 다른 앱으로 나가진다면 아래 1번처럼 앱 고정을 켜 주세요. 집중이 끝나거나 그만하면 고정이 자동으로 풀려요.':'이 앱의 잠금 화면은 앱 안에서만 잠겨요. 휴대폰 홈 버튼까지 막으려면 안드로이드 앱(APK)을 쓰거나, 휴대폰 기능을 같이 켜 주세요.'}</p>
     <h4>안드로이드 (갤럭시): 앱 고정</h4>
     <ol><li>설정 → 보안 및 개인정보 보호 → 기타 보안 설정 → <b>앱 고정</b> 켜기</li><li>집중 시작 후 최근 앱 버튼(□)을 누르고, 이 앱 아이콘을 눌러 <b>이 앱 고정</b></li><li>풀 때는 뒤로 + 최근 앱 버튼을 동시에 길게 누르기</li></ol>
     <h4>아이폰·아이패드: 사용법 유도</h4>
@@ -2062,6 +2083,7 @@ function focusAct(a, t){
     case 'pomo-pause': pomoPause(); return true;
     case 'pomo-stop': pomoStop(); return true;
     case 'pomo-full': goFull(); return true;
+    case 'usage-perm': try{ NATIVE && NATIVE.openUsageSettings(); }catch(e){} toast('목록에서 To-do List를 찾아 사용 기록 접근을 허용해 주세요'); return true;
     case 'pomo-label': editPrepMeta(m=>{ m.pomo=Object.assign(pomoSet(), m.pomo||{}, {label:t.dataset.v}); }); return true;
     case 'pomo-set-focus': editPrepMeta(m=>{ const p=Object.assign(pomoSet(), m.pomo||{}); p.focus=Math.max(5,Math.min(180,p.focus+n)); m.pomo=p; }); return true;
     case 'pomo-set-brk': editPrepMeta(m=>{ const p=Object.assign(pomoSet(), m.pomo||{}); p.brk=Math.max(1,Math.min(30,p.brk+n)); m.pomo=p; }); return true;
@@ -2085,7 +2107,7 @@ function route(){
   render(); window.scrollTo(0,0);
 }
 window.addEventListener('hashchange', route);
-const APP_VERSION = '12.09-1';
+const APP_VERSION = '12.10-1';
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(hadSW && !reloaded){ reloaded = true; location.reload(); } });
@@ -2099,7 +2121,7 @@ route();
 (async()=>{
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   await loadLocal(); store.mode='local'; migrate(); syncBoot();
-  render(); awayEnd(); renderPomo();
+  render(); awayEnd(); renderPomo(); if(P && P.phase==='focus') nativeLock(true); pullScreenTime();
   for(const p of Object.keys(pending)) flush(p);
 })();
 // roll the date over at midnight if the page stays open on "today"

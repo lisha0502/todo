@@ -1,0 +1,41 @@
+name: Android APK
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      # 서명 키는 저장소에 올리지 않고, 이 저장소 전용 Actions 캐시에만 보관해요 (같은 키로 계속 서명해야 업데이트 설치가 돼요)
+      - uses: actions/cache@v4
+        with: { path: ~/.todo-keystore, key: todo-keystore-v1 }
+      - name: Signing key
+        run: |
+          mkdir -p ~/.todo-keystore
+          if [ ! -f ~/.todo-keystore/release.jks ]; then
+            openssl rand -hex 16 > ~/.todo-keystore/pass
+            keytool -genkeypair -keystore ~/.todo-keystore/release.jks -storepass "$(cat ~/.todo-keystore/pass)" -keypass "$(cat ~/.todo-keystore/pass)" -alias todo -keyalg RSA -keysize 2048 -validity 20000 -dname "CN=To-do List"
+          fi
+          echo "KS_FILE=$HOME/.todo-keystore/release.jks" >> $GITHUB_ENV
+          echo "::add-mask::$(cat ~/.todo-keystore/pass)"
+          echo "KS_PASS=$(cat ~/.todo-keystore/pass)" >> $GITHUB_ENV
+      - name: Build
+        working-directory: android
+        run: gradle --no-daemon assembleRelease
+      - name: Publish release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk todo-list.apk
+          gh release delete apk -y --cleanup-tag || true
+          gh release create apk todo-list.apk --title "To-do List 안드로이드 앱" --notes "빌드 ${{ github.run_number }}" --latest
+      - uses: actions/upload-artifact@v4
+        with: { name: todo-list-apk, path: todo-list.apk }
